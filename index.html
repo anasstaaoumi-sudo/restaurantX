@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Pizz' | بيتزا، طاكوس وبرغر فاخر - القنيطرة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js for 3D Hero Centerpiece -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Cairo (Arabic) & Inter / Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#09080d',
+            velvet: '#14111a',
+            gold: {
+              DEFAULT: '#d4a359',
+              light: '#f3cf8a',
+              dark: '#a67936',
+            },
+            ember: {
+              glow: '#e11d48',
+              soft: '#fb7185',
+              warm: '#f97316',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09080d;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Ambient Glowing Orbs (Warm Ember Crimson & Gold) */
+    .ambient-orb-ember {
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.22) 0%, rgba(9, 8, 13, 0) 70%);
+    }
+
+    .ambient-orb-amber {
+      background: radial-gradient(circle, rgba(212, 163, 89, 0.22) 0%, rgba(9, 8, 13, 0) 70%);
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(20, 17, 26, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 163, 89, 0.2);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 3D Perspective Tilt Cards */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(212, 163, 89, 0.6);
+      box-shadow: 0 25px 50px -12px rgba(225, 29, 72, 0.24), 0 12px 30px -10px rgba(212, 163, 89, 0.22);
+    }
+
+    .tilt-inner {
+      transform: translateZ(22px);
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatPulse 5s ease-in-out infinite;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f3cf8a 0%, #d4a359 50%, #f3cf8a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #hero-canvas-container {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #hero-canvas-container:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="ambient-orb-ember absolute -top-32 -left-32 w-[520px] h-[520px] rounded-full"></div>
+    <div class="ambient-orb-amber absolute top-1/3 -right-32 w-[560px] h-[560px] rounded-full"></div>
+    <div class="ambient-orb-ember absolute bottom-0 left-1/4 w-[480px] h-[480px] rounded-full opacity-75"></div>
+  </div>
+
+  <!-- Sticky Glass Navigation Header -->
+  <header class="fixed top-0 inset-x-0 z-40 glass-panel border-b border-gold/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-light via-gold to-ember-glow p-[1.5px] shadow-lg shadow-ember-glow/25">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center font-serif font-bold text-gold-light text-lg">
+            FP
+          </div>
+        </div>
+        <div>
+          <span class="block font-serif font-bold tracking-wider text-lg sm:text-xl gold-gradient-text">
+            FRESH PIZZ'
+          </span>
+          <span class="block text-[10px] tracking-[0.22em] uppercase text-slate-400" data-i18n="navSubtitle">
+            KÉNITRA • WOOD-FIRED & GRILL
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#hero" class="hover:text-gold-light transition-colors" data-i18n="navHome">الرئيسية</a>
+        <a href="#menu" class="hover:text-gold-light transition-colors" data-i18n="navMenu">قائمة الطعام</a>
+        <a href="#ethics" class="hover:text-gold-light transition-colors" data-i18n="navEthics">التزاماتنا</a>
+        <a href="#vibe" class="hover:text-gold-light transition-colors" data-i18n="navVibe">الآراء والزحمة</a>
+        <a href="#location" class="hover:text-gold-light transition-colors" data-i18n="navLocation">الموقع والتواصل</a>
+      </nav>
+
+      <!-- Language Switcher + Order Cart Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Trilingual Switcher -->
+        <div class="flex items-center bg-obsidian/90 border border-gold/25 rounded-full p-1 text-xs font-semibold">
+          <button type="button" onclick="setLanguage('ar')" id="lang-ar" class="px-2.5 py-1 rounded-full transition-all bg-gold text-obsidian">
+            عربي
+          </button>
+          <button type="button" onclick="setLanguage('fr')" id="lang-fr" class="px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white">
+            FR
+          </button>
+          <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white">
+            EN
+          </button>
+        </div>
+
+        <!-- Cart Button with Live Badge -->
+        <button type="button" onclick="openCartModal()" class="relative px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-extrabold text-xs sm:text-sm shadow-lg shadow-gold/25 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5">
+          <span>🛒</span>
+          <span data-i18n="navOrder">طلبي</span>
+          <span id="cart-badge" class="px-2 py-0.5 rounded-full bg-obsidian text-gold-light text-[11px] font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Interactive 3D Three.js Centerpiece -->
+  <section id="hero" class="relative z-10 pt-28 pb-16 lg:pt-36 lg:pb-24 min-h-screen flex items-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- Hero Text Content -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-start">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-ember-glow/40 text-xs sm:text-sm text-gold-light">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span data-i18n="heroBadge">★ 4.9 (210 تقييم) • مفتوح يومياً حتى 12:30 ليلاً</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
+            <span class="block text-white" data-i18n="heroTitleLine1">بيتزا بعجينة طازجة،</span>
+            <span class="block gold-gradient-text mt-1" data-i18n="heroTitleLine2">طاكوس وبرغر فاخر بالقنيطرة</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed" data-i18n="heroDesc">
+            نرحب بكم في المغرب العربي إقامة إسماعيل بالقنيطرة. تحضير يومي طازج بأعلى معايير النظافة والجودة، متوفر للأكل خارج المطعم (سفري) والتوصيل السريع حتى 00:30.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            <a href="#menu" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-gold via-gold-light to-gold text-obsidian font-extrabold text-sm sm:text-base shadow-xl shadow-gold/25 hover:scale-[1.02] transition-all" data-i18n="heroPrimaryCta">
+              تصفح القائمة بالصور
+            </a>
+            <button type="button" onclick="openCartModal()" class="px-7 py-3.5 rounded-2xl glass-panel border border-ember-glow/45 text-gold-light font-bold text-sm sm:text-base hover:bg-ember-glow/15 transition-all" data-i18n="heroSecondaryCta">
+              اطلب عبر واتساب ↗
+            </button>
+          </div>
+
+          <!-- Quick Stats Pills -->
+          <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg mx-auto lg:mx-0">
+            <div class="glass-panel rounded-2xl p-3 text-center">
+              <div class="text-gold-light font-bold text-lg sm:text-xl">4.9 ★</div>
+              <div class="text-[11px] sm:text-xs text-slate-400" data-i18n="statRating">تقييم 210 زبون</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-3 text-center">
+              <div class="text-ember-soft font-bold text-lg sm:text-xl">00:30</div>
+              <div class="text-[11px] sm:text-xs text-slate-400" data-i18n="statHours">توصيل وسفري</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-3 text-center">
+              <div class="text-gold-light font-bold text-lg sm:text-xl">100%</div>
+              <div class="text-[11px] sm:text-xs text-slate-400" data-i18n="statHalal">حلال وطازج</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Three.js Emblem -->
+        <div class="lg:col-span-6">
+          <div class="relative h-[360px] sm:h-[440px] lg:h-[500px] w-full rounded-3xl glass-panel border border-gold/25 overflow-hidden shadow-2xl">
+            <div id="hero-canvas-container"></div>
+
+            <!-- 3D Interaction Hint Badge -->
+            <div class="absolute bottom-4 inset-x-4 flex items-center justify-between px-4 py-2.5 rounded-2xl bg-obsidian/85 backdrop-blur-md border border-gold/20 text-xs text-slate-300 pointer-events-none">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-ember-glow shadow-[0_0_10px_#e11d48]"></span>
+                <span data-i18n="canvasLabel">مجسم Fresh Pizz' ثلاثي الأبعاد</span>
+              </span>
+              <span class="text-gold-light font-medium" data-i18n="canvasHint">اسحب للتدوير 360°</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Interactive Menu Section with Food Photography -->
+  <section id="menu" class="relative z-10 py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-ember-glow/15 border border-ember-glow/35 text-ember-soft text-xs font-bold tracking-wider uppercase" data-i18n="menuTag">
+          قائمة الطعام بالصور والأسعار
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold gold-gradient-text" data-i18n="menuTitle">
+          بيتزا، طاكوس، برغر وساندويتشات
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base" data-i18n="menuSubtitle">
+          اختر الحجم المناسب (Small أو Large) وأضف أطباقك المفضلة مباشرة إلى سلة الطلب عبر واتساب.
+        </p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+        <button type="button" onclick="filterMenu('all')" data-filter="all" class="menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-gold to-gold-light text-obsidian shadow-lg shadow-gold/20 transition-all" data-i18n="catAll">
+          الكل (28)
+        </button>
+        <button type="button" onclick="filterMenu('pizzas')" data-filter="pizzas" class="menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold glass-panel text-slate-300 hover:text-gold-light transition-all" data-i18n="catPizzas">
+          البيتزا (12)
+        </button>
+        <button type="button" onclick="filterMenu('tacos')" data-filter="tacos" class="menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold glass-panel text-slate-300 hover:text-gold-light transition-all" data-i18n="catTacos">
+          طاكوس (7)
+        </button>
+        <button type="button" onclick="filterMenu('burgers')" data-filter="burgers" class="menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold glass-panel text-slate-300 hover:text-gold-light transition-all" data-i18n="catBurgers">
+          همبرغر (5)
+        </button>
+        <button type="button" onclick="filterMenu('sandwichs')" data-filter="sandwichs" class="menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold glass-panel text-slate-300 hover:text-gold-light transition-all" data-i18n="catSandwichs">
+          ساندويتش وإضافات (4)
+        </button>
+      </div>
+
+      <!-- Menu Cards Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+      <!-- Supplements & Options Strip -->
+      <div class="mt-12 glass-panel rounded-3xl p-6 sm:p-8 border border-gold/20">
+        <h3 class="text-lg sm:text-xl font-extrabold text-gold-light mb-4" data-i18n="suppTitle">
+          ✨ إضافات وخيارات القائمة
+        </h3>
+        <div class="flex flex-wrap gap-2.5 text-xs sm:text-sm">
+          <span class="px-3.5 py-2 rounded-full bg-obsidian/80 border border-gold/20 text-slate-200" data-i18n="supp1">
+            صلصة بيضاء (Base Crème): Small +10 DH / Large +15 DH
+          </span>
+          <span class="px-3.5 py-2 rounded-full bg-obsidian/80 border border-gold/20 text-slate-200" data-i18n="supp2">
+            إضافة لحم/دجاج للبيتزا: Small +15 DH / Large +20 DH
+          </span>
+          <span class="px-3.5 py-2 rounded-full bg-obsidian/80 border border-gold/20 text-slate-200" data-i18n="supp3">
+            إضافات الطاكوس والجبن: +7 DH • غراتيني: +15 DH
+          </span>
+          <span class="px-3.5 py-2 rounded-full bg-obsidian/80 border border-ember-glow/30 text-ember-soft font-semibold" data-i18n="supp4">
+            قائمة طاكوس (بطاطس + مشروب): +10 DH
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- House Commitments & Ethics Section -->
+  <section id="ethics" class="relative z-10 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-gold/25">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-ember-soft" data-i18n="ethicTag">قيمنا ومبادئنا</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1" data-i18n="ethicTitle">التزامات مطعم Fresh Pizz'</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-obsidian/75 border border-gold/20 text-center space-y-2 hover:border-gold/50 transition-colors">
+            <div class="text-2xl">🥩</div>
+            <div class="font-extrabold text-gold-light text-base" data-i18n="ethic1Title">طعام حلال 100%</div>
+            <p class="text-xs text-slate-400" data-i18n="ethic1Desc">مكونات طازجة ولحوم مختارة بعناية يومياً.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian/75 border border-gold/20 text-center space-y-2 hover:border-gold/50 transition-colors">
+            <div class="text-2xl">🤝</div>
+            <div class="font-extrabold text-gold-light text-base" data-i18n="ethic2Title">صدق وأمانة</div>
+            <p class="text-xs text-slate-400" data-i18n="ethic2Desc">نلتزم بالجودة العالية والوزن الصحيح في كل وجبة.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian/75 border border-gold/20 text-center space-y-2 hover:border-gold/50 transition-colors">
+            <div class="text-2xl">✨</div>
+            <div class="font-extrabold text-gold-light text-base" data-i18n="ethic3Title">لا غش ولا خداع</div>
+            <p class="text-xs text-slate-400" data-i18n="ethic3Desc">وضوح تام في الأسعار والمكونات الطازجة.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-obsidian/75 border border-gold/20 text-center space-y-2 hover:border-gold/50 transition-colors">
+            <div class="text-2xl">👑</div>
+            <div class="font-extrabold text-gold-light text-base" data-i18n="ethic4Title">احترام الزبائن</div>
+            <p class="text-xs text-slate-400" data-i18n="ethic4Desc">استقبال دافئ وخدمة سريعة ترضي جميع الأذواق.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evening Peak Hours & Verified Google Reviews -->
+  <section id="vibe" class="relative z-10 py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+        <!-- Left Card: Peak Hours & Service Speed -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-ember-glow/30">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ember-glow/20 text-ember-soft text-xs font-bold">
+              <span>🔥</span>
+              <span data-i18n="vibeBadge">أوقات الزحمة والنشاط</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white" data-i18n="vibeTitle">
+              ذروة الطلبات المسائية
+            </h3>
+            <p class="text-slate-300 text-sm leading-relaxed" data-i18n="vibeDesc">
+              يشهد Fresh Pizz' إقبالاً كبيراً في الفترة المسائية (خاصة أيام الأحد) لعشاق الطاكوس والبيتزا الساخنة. اطلب مسبقاً عبر واتساب أو Glovo لتفادي الانتظار.
+            </p>
+
+            <!-- Peak Hours Bar Visualization -->
+            <div class="pt-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+                <span data-i18n="peakLabel">أوقات الذروة (أيام الأحد)</span>
+                <span class="text-gold-light font-bold">18:00 — 00:30</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 items-end h-28 bg-obsidian/70 p-3.5 rounded-2xl border border-gold/15">
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-slate-700/60 rounded-t-md h-[25%]"></div>
+                  <span class="text-[10px] text-slate-400">12م</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-slate-700/75 rounded-t-md h-[42%]"></div>
+                  <span class="text-[10px] text-slate-400">3م</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-gold/55 rounded-t-md h-[62%]"></div>
+                  <span class="text-[10px] text-slate-300">6م</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-gradient-to-t from-gold to-gold-light rounded-t-md h-[88%]"></div>
+                  <span class="text-[10px] text-gold-light font-bold">9م</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-gradient-to-t from-ember-glow to-gold-light rounded-t-md h-[96%] shadow-[0_0_15px_rgba(225,29,72,0.5)]"></div>
+                  <span class="text-[10px] text-ember-soft font-bold">10م</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-gradient-to-t from-ember-glow to-ember-soft rounded-t-md h-[78%]"></div>
+                  <span class="text-[10px] text-ember-soft font-bold">12ص</span>
+                </div>
+                <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div class="w-full bg-gold/50 rounded-t-md h-[45%]"></div>
+                  <span class="text-[10px] text-slate-400">12:30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-gold/15 flex items-center justify-between text-xs text-slate-300">
+            <span data-i18n="vibeSeating">✓ طعام سفري • توصيل للمنازل</span>
+            <span class="text-gold-light font-bold">1–100 د.م.</span>
+          </div>
+        </div>
+
+        <!-- Right Card: Verified Google Reviews (4.9 ★ / 210 reviews) -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-white" data-i18n="reviewsTitle">
+                  آراء زبائننا على Google
+                </h3>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1" data-i18n="reviewsSub">
+                  أكثر من 210 تقييم يشيد بنظافة المكان وجودة الطاكوس والبيتزا
+                </p>
+              </div>
+              <div class="flex items-center gap-3 bg-obsidian/90 border border-gold/30 px-4 py-2.5 rounded-2xl">
+                <span class="text-2xl font-extrabold gold-gradient-text">4.9</span>
+                <div>
+                  <div class="text-gold-light text-xs tracking-wider">★★★★★</div>
+                  <div class="text-[11px] text-slate-400" data-i18n="reviewsCount">210 مراجعة</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="space-y-4">
+              <!-- Review 1 -->
+              <div class="p-4 rounded-2xl bg-obsidian/65 border border-gold/15 hover:border-gold/40 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gold to-ember-glow flex items-center justify-center text-obsidian font-bold text-xs">
+                      AS
+                    </div>
+                    <div>
+                      <div class="font-bold text-sm text-white">Ayyub Shashaa</div>
+                      <div class="text-[11px] text-slate-400" data-i18n="rev1Meta">مرشد محلي • 24 مراجعة</div>
+                    </div>
+                  </div>
+                  <span class="text-gold-light text-xs">★★★★★</span>
+                </div>
+                <p class="text-slate-300 text-xs sm:text-sm italic" dir="ltr">
+                  "By far, the best tacos I've had in all of Morocco! Extremely clean, customer centric, and tasty. Owners are super friendly and professional."
+                </p>
+              </div>
+
+              <!-- Review 2 -->
+              <div class="p-4 rounded-2xl bg-obsidian/65 border border-gold/15 hover:border-gold/40 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-ember-glow to-gold flex items-center justify-center text-white font-bold text-xs">
+                      GW
+                    </div>
+                    <div>
+                      <div class="font-bold text-sm text-white">Gijs van Woudenberg</div>
+                      <div class="text-[11px] text-slate-400" data-i18n="rev2Meta">3 مراجعات</div>
+                    </div>
+                  </div>
+                  <span class="text-gold-light text-xs">★★★★★</span>
+                </div>
+                <p class="text-slate-300 text-xs sm:text-sm italic" dir="ltr">
+                  "Welcomed with open arms! Very nice people and good food made with love! I took the pizza poulet and taco and my friends took burger which was done very fast and tasted delicious!"
+                </p>
+              </div>
+
+              <!-- Review 3 -->
+              <div class="p-4 rounded-2xl bg-obsidian/65 border border-gold/15 hover:border-gold/40 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gold-light to-gold-dark flex items-center justify-center text-obsidian font-bold text-xs">
+                      GO
+                    </div>
+                    <div>
+                      <div class="font-bold text-sm text-white">Garaoun Oussama</div>
+                      <div class="text-[11px] text-slate-400" data-i18n="rev3Meta">مرشد محلي • 50 مراجعة</div>
+                    </div>
+                  </div>
+                  <span class="text-gold-light text-xs">★★★★☆</span>
+                </div>
+                <p class="text-slate-300 text-xs sm:text-sm">
+                  "تعامل زوين بزاف من طاقم المحل، والبيتزا ديالهم معروفة وزوينة وعليها إقبال كبير."
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Location, Hours & Direct Ordering Section -->
+  <section id="location" class="relative z-10 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-gold/25">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold-light text-xs font-bold" data-i18n="locTag">
+              موقعنا في القنيطرة
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="locTitle">
+              العنوان وأوقات العمل
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base" data-i18n="locDesc">
+              اطلب وجبتك الساخنة للاستلام من المحل أو التوصيل السريع في القنيطرة عبر الهاتف، واتساب أو تطبيق Glovo.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-2xl bg-obsidian/75 border border-gold/15">
+                <div class="text-gold-light font-bold text-sm mb-1" data-i18n="locAddrLabel">📍 العنوان</div>
+                <div class="text-slate-200 text-sm">76 Maghreb Arabi Bloc D Résidence Ismaïl, 14000 Kénitra</div>
+                <div class="text-xs text-slate-400 mt-1">Plus Code: 794P+CV القنيطرة</div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-obsidian/75 border border-gold/15">
+                <div class="text-gold-light font-bold text-sm mb-1" data-i18n="locHoursLabel">🕒 أوقات العمل</div>
+                <div class="text-slate-200 text-sm" data-i18n="locHoursValue">مفتوح يومياً • يغلق عند الساعة 12:30 ص</div>
+                <div class="text-xs text-emerald-400 mt-1" data-i18n="locOpenStatus">● متاح للطلب الآن</div>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Call, Copy Phone, Google Maps, Glovo -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="tel:+212631099792" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-bold text-sm shadow-lg shadow-gold/20 hover:brightness-110 transition-all">
+                📞 <span dir="ltr">06 31 09 97 92</span>
+              </a>
+
+              <button type="button" onclick="copyPhoneNumber()" class="px-5 py-3 rounded-xl glass-panel border border-gold/30 text-gold-light font-semibold text-sm hover:bg-gold/10 transition-all" data-i18n="copyPhoneBtn">
+                نسخ الرقم
+              </button>
+
+              <a href="https://glovoapp.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl glass-panel border border-amber-400/40 text-amber-300 font-semibold text-sm hover:bg-amber-400/10 transition-all">
+                🛵 Glovo ↗
+              </a>
+
+              <a href="https://www.google.com/maps/search/?api=1&query=Fresh+Pizz+76+Maghreb+Arabi+Kenitra" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl glass-panel border border-ember-glow/40 text-ember-soft font-semibold text-sm hover:bg-ember-glow/15 transition-all" data-i18n="mapsBtn">
+                خرائط Google ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Decorative Interactive Order Card -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-3xl overflow-hidden border border-gold/25 bg-gradient-to-br from-velvet via-obsidian to-velvet p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-gold to-ember-glow p-[2px] animate-float">
+                <div class="w-full h-full bg-obsidian rounded-[14px] flex items-center justify-center text-2xl">
+                  🍕
+                </div>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl font-bold gold-gradient-text">FRESH PIZZ'</h3>
+                <p class="text-xs text-slate-400 tracking-widest uppercase mt-1">Kénitra • Takeaway & Delivery</p>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed" data-i18n="cardInvite">
+                جهّز طلبك من البيتزا، الطاكوس والهمبرغر وأرسله بضغطة زر واحدة مباشرة إلى واتساب المطعم.
+              </p>
+              <button type="button" onclick="openCartModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-ember-glow to-gold text-white font-extrabold text-sm shadow-lg shadow-ember-glow/25 hover:brightness-110 transition-all" data-i18n="cardOrderBtn">
+                فتح سلة الطلب (واتساب)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-gold/15 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-serif text-gold-light text-sm mb-1">FRESH PIZZ' — KÉNITRA</p>
+      <p data-i18n="footerCopy">76 Maghreb Arabi Bloc D Résidence Ismaïl، القنيطرة • هاتف: 06 31 09 97 92 • جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-banner" class="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:end-6 z-50 hidden">
+    <div class="glass-panel border border-gold/50 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm text-white">
+      <span class="text-gold-light text-lg">✓</span>
+      <span id="toast-message">تمت الإضافة إلى السلة!</span>
+    </div>
+  </div>
+
+  <!-- Interactive WhatsApp Order Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-md">
+    <div class="glass-panel border border-gold/35 rounded-3xl max-w-lg w-full p-6 sm:p-8 relative shadow-2xl max-h-[90vh] flex flex-col">
+      <button type="button" onclick="closeCartModal()" class="absolute top-5 end-5 w-9 h-9 rounded-full bg-obsidian/80 border border-gold/20 text-slate-300 hover:text-white flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="mb-4">
+        <span class="text-xs font-bold text-ember-soft uppercase tracking-wider" data-i18n="modalTag">طلب سريع</span>
+        <h3 class="text-2xl font-extrabold gold-gradient-text mt-1" data-i18n="modalTitle">سلة طلبات Fresh Pizz'</h3>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="modalDesc">راجع اختياراتك وأرسل الطلب مباشرة عبر واتساب.</p>
+      </div>
+
+      <!-- Order Mode Toggle -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-obsidian/90 border border-gold/20 mb-4 text-xs font-bold">
+        <button type="button" onclick="setOrderMode('takeaway')" id="mode-takeaway" class="py-2 rounded-lg bg-gold text-obsidian transition-all" data-i18n="modeTakeaway">
+          🛍️ طعام سفري (Emporter)
+        </button>
+        <button type="button" onclick="setOrderMode('delivery')" id="mode-delivery" class="py-2 rounded-lg text-slate-300 hover:text-white transition-all" data-i18n="modeDelivery">
+          🛵 توصيل للمنزل (Livraison)
+        </button>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1 my-2 min-h-[120px]"></div>
+
+      <!-- Optional Address / Note Input -->
+      <div class="mt-3">
+        <input type="text" id="order-note" placeholder="العنوان أو ملاحظة إضافية (اختياري)..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian/90 border border-gold/25 text-white text-xs sm:text-sm focus:outline-none focus:border-gold" />
+      </div>
+
+      <!-- Cart Footer & WhatsApp Send -->
+      <div class="mt-4 pt-4 border-t border-gold/20 space-y-3">
+        <div class="flex items-center justify-between text-base font-extrabold">
+          <span class="text-slate-200" data-i18n="totalLabel">المجموع التقديري:</span>
+          <span id="cart-total-price" class="gold-gradient-text text-xl">0 DH</span>
+        </div>
+
+        <button type="button" onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 hover:brightness-110 transition-all flex items-center justify-center gap-2">
+          <span>💬</span>
+          <span data-i18n="sendWaBtn">إرسال الطلب عبر WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TRILINGUAL DICTIONARY (ARABIC DEFAULT RTL, FRENCH, ENGLISH)
+    // =========================================================================
+    const WA_PHONE = '212631099792';
+    let currentLang = 'ar';
+    let activeCategory = 'all';
+    let orderMode = 'takeaway';
+    const selectedSizeMap = {};
+    const cart = [];
+
+    const translations = {
+      ar: {
+        navSubtitle: 'القنيطرة • بيتزا، طاكوس وبرغر',
+        navHome: 'الرئيسية',
+        navMenu: 'قائمة الطعام',
+        navEthics: 'التزاماتنا',
+        navVibe: 'الآراء والزحمة',
+        navLocation: 'الموقع والتواصل',
+        navOrder: 'طلبي',
+        heroBadge: '★ 4.9 (210 تقييم) • مفتوح يومياً حتى 12:30 ليلاً',
+        heroTitleLine1: 'بيتزا بعجينة طازجة،',
+        heroTitleLine2: 'طاكوس وبرغر فاخر بالقنيطرة',
+        heroDesc: 'نرحب بكم في المغرب العربي إقامة إسماعيل بالقنيطرة. تحضير يومي طازج بأعلى معايير النظافة والجودة، متوفر للأكل خارج المطعم (سفري) والتوصيل السريع حتى 00:30.',
+        heroPrimaryCta: 'تصفح القائمة بالصور',
+        heroSecondaryCta: 'اطلب عبر واتساب ↗',
+        statRating: 'تقييم 210 زبون',
+        statHours: 'توصيل وسفري',
+        statHalal: 'حلال وطازج',
+        canvasLabel: "مجسم Fresh Pizz' ثلاثي الأبعاد",
+        canvasHint: 'اسحب للتدوير 360°',
+        menuTag: 'قائمة الطعام بالصور والأسعار',
+        menuTitle: 'بيتزا، طاكوس، برغر وساندويتشات',
+        menuSubtitle: 'اختر الحجم المناسب (Small أو Large) وأضف أطباقك المفضلة مباشرة إلى سلة الطلب عبر واتساب.',
+        catAll: 'الكل (28)',
+        catPizzas: 'البيتزا (12)',
+        catTacos: 'طاكوس (7)',
+        catBurgers: 'همبرغر (5)',
+        catSandwichs: 'ساندويتش وإضافات (4)',
+        suppTitle: '✨ إضافات وخيارات القائمة',
+        supp1: 'صلصة بيضاء (Base Crème): Small +10 DH / Large +15 DH',
+        supp2: 'إضافة لحم/دجاج للبيتزا: Small +15 DH / Large +20 DH',
+        supp3: 'إضافات الطاكوس والجبن: +7 DH • غراتيني: +15 DH',
+        supp4: 'قائمة طاكوس (بطاطس + مشروب): +10 DH',
+        ethicTag: 'قيمنا ومبادئنا',
+        ethicTitle: "التزامات مطعم Fresh Pizz'",
+        ethic1Title: 'طعام حلال 100%',
+        ethic1Desc: 'مكونات طازجة ولحوم مختارة بعناية يومياً.',
+        ethic2Title: 'صدق وأمانة',
+        ethic2Desc: 'نلتزم بالجودة العالية والوزن الصحيح في كل وجبة.',
+        ethic3Title: 'لا غش ولا خداع',
+        ethic3Desc: 'وضوح تام في الأسعار والمكونات الطازجة.',
+        ethic4Title: 'احترام الزبائن',
+        ethic4Desc: 'استقبال دافئ وخدمة سريعة ترضي جميع الأذواق.',
+        vibeBadge: 'أوقات الزحمة والنشاط',
+        vibeTitle: 'ذروة الطلبات المسائية',
+        vibeDesc: "يشهد Fresh Pizz' إقبالاً كبيراً في الفترة المسائية (خاصة أيام الأحد) لعشاق الطاكوس والبيتزا الساخنة. اطلب مسبقاً عبر واتساب أو Glovo لتفادي الانتظار.",
+        peakLabel: 'أوقات الذروة (أيام الأحد)',
+        vibeSeating: '✓ طعام سفري • توصيل للمنازل',
+        reviewsTitle: 'آراء زبائننا على Google',
+        reviewsSub: 'أكثر من 210 تقييم يشيد بنظافة المكان وجودة الطاكوس والبيتزا',
+        reviewsCount: '210 مراجعة',
+        rev1Meta: 'مرشد محلي • 24 مراجعة',
+        rev2Meta: '3 مراجعات',
+        rev3Meta: 'مرشد محلي • 50 مراجعة',
+        locTag: 'موقعنا في القنيطرة',
+        locTitle: 'العنوان وأوقات العمل',
+        locDesc: 'اطلب وجبتك الساخنة للاستلام من المحل أو التوصيل السريع في القنيطرة عبر الهاتف، واتساب أو تطبيق Glovo.',
+        locAddrLabel: '📍 العنوان',
+        locHoursLabel: '🕒 أوقات العمل',
+        locHoursValue: 'مفتوح يومياً • يغلق عند الساعة 12:30 ص',
+        locOpenStatus: '● متاح للطلب الآن',
+        copyPhoneBtn: 'نسخ الرقم',
+        mapsBtn: 'خرائط Google ↗',
+        cardInvite: 'جهّز طلبك من البيتزا، الطاكوس والهمبرغر وأرسله بضغطة زر واحدة مباشرة إلى واتساب المطعم.',
+        cardOrderBtn: 'فتح سلة الطلب (واتساب)',
+        footerCopy: '76 Maghreb Arabi Bloc D Résidence Ismaïl، القنيطرة • هاتف: 06 31 09 97 92 • جميع الحقوق محفوظة',
+        modalTag: 'طلب سريع',
+        modalTitle: "سلة طلبات Fresh Pizz'",
+        modalDesc: 'راجع اختياراتك وأرسل الطلب مباشرة عبر واتساب.',
+        modeTakeaway: '🛍️ طعام سفري (Emporter)',
+        modeDelivery: '🛵 توصيل للمنزل (Livraison)',
+        totalLabel: 'المجموع التقديري:',
+        sendWaBtn: 'إرسال الطلب عبر WhatsApp',
+        addBtnText: 'أضف للسلة',
+        emptyCart: 'سلة الطلب فارغة حالياً. اختر وجبتك المفضلة من القائمة!',
+        copiedToast: 'تم نسخ الرقم: 06 31 09 97 92',
+        addedToast: 'تمت إضافة الطبق إلى سلة الطلب!'
+      },
+      fr: {
+        navSubtitle: 'KÉNITRA • PIZZA, TACOS & BURGERS',
+        navHome: 'Accueil',
+        navMenu: 'La Carte',
+        navEthics: 'Engagements',
+        navVibe: 'Avis & Affluence',
+        navLocation: 'Adresse & Contact',
+        navOrder: 'Panier',
+        heroBadge: '★ 4.9 (210 avis) • Ouvert tous les jours jusqu’à 00h30',
+        heroTitleLine1: 'Pizzas Pâte Fraîche,',
+        heroTitleLine2: 'Tacos & Burgers à Kénitra',
+        heroDesc: 'Retrouvez-nous au 76 Maghreb Arabi, Bloc D Résidence Ismaïl à Kénitra. Préparation fraîche du jour, service à emporter et livraison rapide jusqu’à 00h30.',
+        heroPrimaryCta: 'Voir la Carte en Photos',
+        heroSecondaryCta: 'Commander sur WhatsApp ↗',
+        statRating: 'Note 210 avis',
+        statHours: 'Livraison & Emporter',
+        statHalal: 'Halal & Frais',
+        canvasLabel: "Emblème 3D Fresh Pizz'",
+        canvasHint: 'Glisser pour pivoter 360°',
+        menuTag: 'Carte Complète en Photos',
+        menuTitle: 'Pizzas, Tacos, Burgers & Sandwichs',
+        menuSubtitle: 'Choisissez la taille (Small ou Large) et ajoutez vos plats au panier pour commander sur WhatsApp.',
+        catAll: 'Tout (28)',
+        catPizzas: 'Pizzas (12)',
+        catTacos: 'Tacos (7)',
+        catBurgers: 'Hamburgers (5)',
+        catSandwichs: 'Sandwichs & Extras (4)',
+        suppTitle: '✨ Options & Suppléments de la Carte',
+        supp1: 'Base Crème : Small +10 DH / Large +15 DH',
+        supp2: 'Supplément Viande Pizza : Small +15 DH / Large +20 DH',
+        supp3: 'Suppléments Tacos : +7 DH • Gratinage : +15 DH',
+        supp4: 'Menu Tacos (Frites + Boisson) : +10 DH',
+        ethicTag: 'Nos Valeurs',
+        ethicTitle: "Engagements de la Maison Fresh Pizz'",
+        ethic1Title: '100% Halal',
+        ethic1Desc: 'Ingrédients frais et viandes sélectionnées chaque jour.',
+        ethic2Title: 'Honnêteté',
+        ethic2Desc: 'Des portions généreuses et une qualité constante.',
+        ethic3Title: 'Transparence',
+        ethic3Desc: 'Des tarifs clairs et une préparation devant vous.',
+        ethic4Title: 'Respect des Clients',
+        ethic4Desc: 'Accueil chaleureux et service rapide.',
+        vibeBadge: 'Affluence & Horaires',
+        vibeTitle: 'Pic d’Activité en Soirée',
+        vibeDesc: "Fresh Pizz' est très prisé en soirée (notamment le dimanche). Commandez à l'avance via WhatsApp ou Glovo pour un retrait immédiat.",
+        peakLabel: 'Heures de pointe (Dimanche)',
+        vibeSeating: '✓ À emporter • Livraison à domicile',
+        reviewsTitle: 'Avis Vérifiés sur Google',
+        reviewsSub: 'Plus de 210 avis saluant la propreté et le goût des tacos et pizzas',
+        reviewsCount: '210 avis clients',
+        rev1Meta: 'Local Guide • 24 avis',
+        rev2Meta: '3 avis',
+        rev3Meta: 'Local Guide • 50 avis',
+        locTag: 'Nous Trouver à Kénitra',
+        locTitle: 'Adresse & Horaires',
+        locDesc: 'Commandez vos plats chauds à emporter ou en livraison rapide à Kénitra par téléphone, WhatsApp ou Glovo.',
+        locAddrLabel: '📍 Adresse',
+        locHoursLabel: '🕒 Horaires d’ouverture',
+        locHoursValue: 'Ouvert tous les jours • Ferme à 00h30',
+        locOpenStatus: '● Disponible maintenant',
+        copyPhoneBtn: 'Copier le numéro',
+        mapsBtn: 'Google Maps ↗',
+        cardInvite: 'Composez votre commande de pizzas, tacos et burgers et envoyez-la en un clic sur WhatsApp.',
+        cardOrderBtn: 'Ouvrir le Panier WhatsApp',
+        footerCopy: '76 Maghreb Arabi Bloc D Résidence Ismaïl, Kénitra • Tél : 06 31 09 97 92 • Tous droits réservés',
+        modalTag: 'Commande Rapide',
+        modalTitle: "Votre Panier Fresh Pizz'",
+        modalDesc: 'Vérifiez vos articles et envoyez votre commande sur WhatsApp.',
+        modeTakeaway: '🛍️ À Emporter',
+        modeDelivery: '🛵 Livraison',
+        totalLabel: 'Total estimé :',
+        sendWaBtn: 'Envoyer sur WhatsApp',
+        addBtnText: 'Ajouter',
+        emptyCart: 'Votre panier est vide. Sélectionnez un plat dans la carte !',
+        copiedToast: 'Numéro copié : 06 31 09 97 92',
+        addedToast: 'Plat ajouté au panier !'
+      },
+      en: {
+        navSubtitle: 'KÉNITRA • PIZZA, TACOS & BURGERS',
+        navHome: 'Home',
+        navMenu: 'Menu',
+        navEthics: 'Commitments',
+        navVibe: 'Reviews & Rush',
+        navLocation: 'Location',
+        navOrder: 'Order',
+        heroBadge: '★ 4.9 (210 reviews) • Open Daily until 12:30 AM',
+        heroTitleLine1: 'Fresh-Dough Pizzas,',
+        heroTitleLine2: 'Signature Tacos & Burgers in Kénitra',
+        heroDesc: 'Visit us at 76 Maghreb Arabi, Bloc D Résidence Ismaïl in Kénitra. Daily fresh preparation with top hygiene standards, available for takeaway and fast delivery until 00:30.',
+        heroPrimaryCta: 'Browse Photo Menu',
+        heroSecondaryCta: 'Order via WhatsApp ↗',
+        statRating: '210 Guest Reviews',
+        statHours: 'Delivery & Pickup',
+        statHalal: 'Halal & Fresh',
+        canvasLabel: "Fresh Pizz' 3D Emblem",
+        canvasHint: 'Drag to rotate 360°',
+        menuTag: 'Full Visual Menu & Prices',
+        menuTitle: 'Pizzas, Tacos, Burgers & Sandwiches',
+        menuSubtitle: 'Select your preferred size (Small or Large) and add items straight to your WhatsApp order basket.',
+        catAll: 'All (28)',
+        catPizzas: 'Pizzas (12)',
+        catTacos: 'Tacos (7)',
+        catBurgers: 'Burgers (5)',
+        catSandwichs: 'Sandwiches & Sides (4)',
+        suppTitle: '✨ Menu Extras & Upgrades',
+        supp1: 'White Cream Base: Small +10 DH / Large +15 DH',
+        supp2: 'Extra Meat/Chicken on Pizza: Small +15 DH / Large +20 DH',
+        supp3: 'Tacos Add-ons: +7 DH • Gratin Topping: +15 DH',
+        supp4: 'Tacos Combo (Fries + Drink): +10 DH',
+        ethicTag: 'Our Values',
+        ethicTitle: "Fresh Pizz' House Commitments",
+        ethic1Title: '100% Halal Food',
+        ethic1Desc: 'Fresh daily ingredients and carefully selected meats.',
+        ethic2Title: 'Honesty & Integrity',
+        ethic2Desc: 'Generous portions and consistent quality in every order.',
+        ethic3Title: 'Full Transparency',
+        ethic3Desc: 'Clear pricing and freshly prepared ingredients.',
+        ethic4Title: 'Customer Respect',
+        ethic4Desc: 'Warm hospitality and fast, attentive service.',
+        vibeBadge: 'Busy Hours & Rush',
+        vibeTitle: 'Evening Peak Hours',
+        vibeDesc: "Fresh Pizz' is a local favorite during evening hours (especially Sundays). Order ahead via WhatsApp or Glovo for fast pickup or delivery.",
+        peakLabel: 'Sunday evening rush',
+        vibeSeating: '✓ Takeaway • Home Delivery',
+        reviewsTitle: 'Verified Google Reviews',
+        reviewsSub: 'Over 210 reviews praising our cleanliness, tacos, and freshly baked pizzas',
+        reviewsCount: '210 guest reviews',
+        rev1Meta: 'Local Guide • 24 reviews',
+        rev2Meta: '3 reviews',
+        rev3Meta: 'Local Guide • 50 reviews',
+        locTag: 'Find Us in Kénitra',
+        locTitle: 'Address & Opening Hours',
+        locDesc: 'Order hot takeaway or fast delivery in Kénitra by phone, WhatsApp, or Glovo.',
+        locAddrLabel: '📍 Address',
+        locHoursLabel: '🕒 Opening Hours',
+        locHoursValue: 'Open Daily • Closes at 12:30 AM',
+        locOpenStatus: '● Open for Orders Now',
+        copyPhoneBtn: 'Copy Phone',
+        mapsBtn: 'Google Maps ↗',
+        cardInvite: 'Build your order of pizzas, tacos, and burgers and send it directly to our WhatsApp in one tap.',
+        cardOrderBtn: 'Open WhatsApp Basket',
+        footerCopy: '76 Maghreb Arabi Bloc D Résidence Ismaïl, Kénitra • Tel: 06 31 09 97 92 • All rights reserved',
+        modalTag: 'Express Order',
+        modalTitle: "Your Fresh Pizz' Basket",
+        modalDesc: 'Review your items and send your order directly via WhatsApp.',
+        modeTakeaway: '🛍️ Takeaway',
+        modeDelivery: '🛵 Home Delivery',
+        totalLabel: 'Estimated Total:',
+        sendWaBtn: 'Send Order via WhatsApp',
+        addBtnText: 'Add to Order',
+        emptyCart: 'Your basket is empty. Pick your favorite dish from the menu!',
+        copiedToast: 'Phone copied: 06 31 09 97 92',
+        addedToast: 'Added to your order!'
+      }
+    };
+
+    // =========================================================================
+    // 2. COMPLETE MENU ITEMS WITH HIGH-RES FOOD PHOTOGRAPHY (28 ITEMS)
+    // =========================================================================
+    const menuItems = [
+      // --- PIZZAS (12) ---
+      {
+        id: 'margherita',
+        category: 'pizzas',
+        badge: 'Classic',
+        image: 'https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا مارغريتا', fr: 'Pizza Margherita', en: 'Margherita Pizza' },
+        desc: {
+          ar: 'صلصة طماطم أو كريمة طازجة، جبن موزاريلا وأوريغانو.',
+          fr: 'Sauce tomate ou crème fraîche, mozzarella fondante et origan.',
+          en: 'Tomato or cream sauce, melted mozzarella, and aromatic oregano.'
+        },
+        sizes: [{ label: 'Small', price: 23 }, { label: 'Large', price: 38 }]
+      },
+      {
+        id: 'poulet',
+        category: 'pizzas',
+        badge: '★ Best Seller',
+        image: 'https://images.pexels.com/photos/825661/pexels-photo-825661.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا بالدجاج', fr: 'Pizza Poulet', en: 'Chicken Pizza' },
+        desc: {
+          ar: 'صلصة طماطم أو كريمة طازجة، موزاريلا، شرائح دجاج متبلة وأوريغانو.',
+          fr: 'Sauce tomate ou crème fraîche, mozzarella, émincés de poulet et origan.',
+          en: 'Tomato or cream sauce, mozzarella, seasoned chicken strips, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 32 }, { label: 'Large', price: 42 }]
+      },
+      {
+        id: 'thon',
+        category: 'pizzas',
+        badge: 'Seafood',
+        image: 'https://images.pexels.com/photos/1146760/pexels-photo-1146760.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا بالتونة', fr: 'Pizza Thon', en: 'Tuna Pizza' },
+        desc: {
+          ar: 'صلصة طماطم أو كريمة، تونة فاخرة، موزاريلا وأوريغانو.',
+          fr: 'Sauce tomate ou crème fraîche, thon, mozzarella et origan.',
+          en: 'Tomato or cream sauce, flaky tuna, mozzarella, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 35 }, { label: 'Large', price: 45 }]
+      },
+      {
+        id: 'kefta',
+        category: 'pizzas',
+        badge: 'Popular',
+        image: 'https://images.pexels.com/photos/2619970/pexels-photo-2619970.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا كفتة', fr: 'Pizza Kefta', en: 'Kefta Beef Pizza' },
+        desc: {
+          ar: 'صلصة طماطم أو كريمة، موزاريلا، لحم مفروم متبل وأوريغانو.',
+          fr: 'Sauce tomate ou crème fraîche, mozzarella, viande hachée et origan.',
+          en: 'Tomato or cream sauce, mozzarella, seasoned minced beef, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 35 }, { label: 'Large', price: 45 }]
+      },
+      {
+        id: 'mixte',
+        category: 'pizzas',
+        badge: 'Duo Meat',
+        image: 'https://images.pexels.com/photos/1566837/pexels-photo-1566837.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا ميكست (دجاج وكفتة)', fr: 'Pizza Mixte', en: 'Mixed Meat Pizza' },
+        desc: {
+          ar: 'موزاريلا، لحم مفروم، شرائح دجاج متبلة وأوريغانو.',
+          fr: 'Sauce tomate ou crème, mozzarella, viande hachée et émincés de poulet.',
+          en: 'Mozzarella, minced beef, marinated chicken strips, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 35 }, { label: 'Large', price: 45 }]
+      },
+      {
+        id: 'pepperoni',
+        category: 'pizzas',
+        badge: 'Spicy',
+        image: 'https://images.pexels.com/photos/845811/pexels-photo-845811.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا بيبروني', fr: 'Pizza Pepperoni', en: 'Pepperoni Pizza' },
+        desc: {
+          ar: 'صلصة طماطم، موزاريلا، شرائح بيبروني حلال وأوريغانو.',
+          fr: 'Sauce tomate, mozzarella, pepperoni halal et origan.',
+          en: 'Tomato sauce, mozzarella, halal beef pepperoni slices, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 35 }, { label: 'Large', price: 45 }]
+      },
+      {
+        id: 'buffalo',
+        category: 'pizzas',
+        badge: 'BBQ Grill',
+        image: 'https://images.pexels.com/photos/905847/pexels-photo-905847.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا بوفالو باربكيو', fr: 'Pizza Buffalo', en: 'Buffalo BBQ Pizza' },
+        desc: {
+          ar: 'موزاريلا، لحم مفروم، فلفل، بصل، صلصة باربكيو مدخنة وأوريغانو.',
+          fr: 'Sauce tomate, mozzarella, viande hachée, poivron, oignon et sauce barbecue.',
+          en: 'Mozzarella, minced beef, bell peppers, onions, smoky BBQ sauce, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 45 }, { label: 'Large', price: 55 }]
+      },
+      {
+        id: 'boisee',
+        category: 'pizzas',
+        badge: 'Creamy',
+        image: 'https://images.pexels.com/photos/2147491/pexels-photo-2147491.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'لا بوازيه ليونيز', fr: 'La Boisée Lyonnaise', en: 'La Boisée Lyonnaise' },
+        desc: {
+          ar: 'كريمة طازجة، موزاريلا، شرائح دجاج، صلصة جبن، فلفل وبصل.',
+          fr: 'Crème fraîche, mozzarella, poulet, sauce fromagère, poivron et oignon.',
+          en: 'Fresh cream, mozzarella, chicken strips, cheese sauce, peppers, and onions.'
+        },
+        sizes: [{ label: 'Small', price: 45 }, { label: 'Large', price: 59 }]
+      },
+      {
+        id: 'crevettes',
+        category: 'pizzas',
+        badge: 'Ocean',
+        image: 'https://images.pexels.com/photos/1260968/pexels-photo-1260968.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا بالقمرون', fr: 'Pizza Crevettes', en: 'Shrimp Pizza' },
+        desc: {
+          ar: 'صلصة طماطم، جبن موزاريلا، قمرون طازج وأوريغانو.',
+          fr: 'Sauce tomate, mozzarella, crevettes sautées et origan.',
+          en: 'Tomato sauce, mozzarella cheese, sautéed shrimp, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 45 }]
+      },
+      {
+        id: 'fresh-pizz-sig',
+        category: 'pizzas',
+        badge: '★ House Signature',
+        image: 'https://images.pexels.com/photos/365459/pexels-photo-365459.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: "بيتزا Fresh Pizz' الخاصة", fr: "Pizza Spéciale Fresh Pizz'", en: "Fresh Pizz' Signature" },
+        desc: {
+          ar: 'موزاريلا، بطاطس، دجاج بالكاري، لحم مفروم، فلفل وأوريغانو.',
+          fr: 'Sauce tomate, mozzarella, pomme de terre, poulet au curry, viande hachée et poivron.',
+          en: 'Mozzarella, golden potatoes, curry chicken, minced beef, peppers, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 45 }]
+      },
+      {
+        id: 'fromages',
+        category: 'pizzas',
+        badge: '4 Cheeses',
+        image: 'https://images.pexels.com/photos/1653877/pexels-photo-1653877.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا 4 أجبان', fr: 'Pizza 4 Fromages', en: 'Four Cheese Pizza' },
+        desc: {
+          ar: 'موزاريلا، جبن الماعز، إيمنتال، جبن أزرق وأوريغانو.',
+          fr: 'Sauce tomate, mozzarella, fromage de chèvre, emmental, bleu et origan.',
+          en: 'Mozzarella, goat cheese, emmental, blue cheese, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 49 }]
+      },
+      {
+        id: 'chevre-miel',
+        category: 'pizzas',
+        badge: 'Sweet & Savory',
+        image: 'https://images.pexels.com/photos/708587/pexels-photo-708587.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بيتزا جبن الماعز والعسل', fr: 'Pizza Chèvre Miel', en: 'Goat Cheese & Honey Pizza' },
+        desc: {
+          ar: 'كريمة طازجة، موزاريلا، جبن الماعز، عسل طبيعي، فلفل وأوريغانو.',
+          fr: 'Crème fraîche, mozzarella, chèvre, miel pur, poivron et origan.',
+          en: 'Fresh cream, mozzarella, goat cheese, pure honey, peppers, and oregano.'
+        },
+        sizes: [{ label: 'Small', price: 49 }]
+      },
+
+      // --- TACOS (7) ---
+      {
+        id: 'tacos-poulet',
+        category: 'tacos',
+        badge: '★ Top Rated',
+        image: 'https://images.pexels.com/photos/461198/pexels-photo-461198.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس دجاج متبل', fr: 'Tacos Poulet', en: 'Marinated Chicken Tacos' },
+        desc: {
+          ar: 'دجاج متبل مشوي، بطاطس مقلية مقرمشة وصلصة الجبن الخاصة.',
+          fr: 'Poulet mariné grillé, frites croustillantes et sauces maison.',
+          en: 'Grilled marinated chicken, crispy fries, and house cheese sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 30 }]
+      },
+      {
+        id: 'tacos-nuggets',
+        category: 'tacos',
+        badge: 'Crispy',
+        image: 'https://images.pexels.com/photos/2092507/pexels-photo-2092507.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس ناغتس', fr: 'Tacos Nuggets', en: 'Crispy Nuggets Tacos' },
+        desc: {
+          ar: 'قطع ناغتس دجاج مقرمشة مع بطاطس مقلية وصلصات متنوعة.',
+          fr: 'Nuggets croustillants, frites dorées et sauces au choix.',
+          en: 'Crispy chicken nuggets, golden fries, and signature sauces.'
+        },
+        sizes: [{ label: 'Standard', price: 32 }]
+      },
+      {
+        id: 'tacos-kefta',
+        category: 'tacos',
+        badge: 'Classic',
+        image: 'https://images.pexels.com/photos/7613568/pexels-photo-7613568.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس كفتة', fr: 'Tacos Kefta', en: 'Minced Beef Kefta Tacos' },
+        desc: {
+          ar: 'لحم مفروم متبل على الطريقة المغربية، بطاطس وصلصة الجبن.',
+          fr: 'Viande hachée assaisonnée, frites et sauce fromagère.',
+          en: 'Spiced minced beef, crispy fries, and creamy cheese sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 35 }]
+      },
+      {
+        id: 'tacos-cordon',
+        category: 'tacos',
+        badge: 'Gourmet',
+        image: 'https://images.pexels.com/photos/8448321/pexels-photo-8448321.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس كوردون بلو', fr: 'Tacos Cordon Bleu', en: 'Cordon Bleu Tacos' },
+        desc: {
+          ar: 'كوردون بلو محشو بالجبن، بطاطس مقلية وصلصات.',
+          fr: 'Cordon bleu croustillant, frites et sauces maison.',
+          en: 'Crispy cheese-stuffed cordon bleu, fries, and house sauces.'
+        },
+        sizes: [{ label: 'Standard', price: 35 }]
+      },
+      {
+        id: 'tacos-le-fresh',
+        category: 'tacos',
+        badge: '★ Signature',
+        image: 'https://images.pexels.com/photos/2955819/pexels-photo-2955819.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس لو فريش (Le Fresh)', fr: 'Tacos Le Fresh', en: 'Le Fresh Signature Tacos' },
+        desc: {
+          ar: 'دجاج متبل، جبن شيدر ذائب وصلصة الجبن الغنية.',
+          fr: 'Poulet mariné, cheddar fondant et sauce fromagère onctueuse.',
+          en: 'Marinated chicken, melted cheddar, and rich cheese sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 40 }]
+      },
+      {
+        id: 'tacos-boursin',
+        category: 'tacos',
+        badge: 'Cheese Lover',
+        image: 'https://images.pexels.com/photos/5737247/pexels-photo-5737247.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'طاكوس لو بورسان', fr: 'Tacos Le Boursin', en: 'Le Boursin Herb Tacos' },
+        desc: {
+          ar: 'دجاج متبل، جبن بورسان بالأعشاب، إيمنتال، بصل وصلصة الجبن.',
+          fr: 'Poulet mariné, fromage Boursin, emmental, oignon et sauce fromagère.',
+          en: 'Marinated chicken, Boursin herb cheese, emmental, onions, and cheese sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 40 }]
+      },
+      {
+        id: 'bazooka-double',
+        category: 'tacos',
+        badge: 'XXL Double',
+        image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'بازوكا دوبل طاكوس', fr: 'Bazooka Double Tacos', en: 'Bazooka Double Meat Tacos' },
+        desc: {
+          ar: 'اختيارك من نوعين من اللحوم مع بطاطس مقلية وصلصة الجبن.',
+          fr: '2 viandes au choix avec frites croustillantes et sauces.',
+          en: 'Choice of 2 meats loaded with fries and creamy sauces.'
+        },
+        sizes: [{ label: 'Double', price: 50 }]
+      },
+
+      // --- BURGERS (5) ---
+      {
+        id: 'cheeseburger',
+        category: 'burgers',
+        badge: 'Classic',
+        image: 'https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'تشيز برغر (Le Cheeseburger)', fr: 'Le Cheeseburger', en: 'Classic Cheeseburger' },
+        desc: {
+          ar: 'شريحة لحم بقري 100غ، جبن شيدر، خس طازج وصلصة البرغر.',
+          fr: 'Steak haché 100g, cheddar fondant, salade croquante et sauce burger.',
+          en: '100g beef patty, melted cheddar, crisp lettuce, and house burger sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 31 }]
+      },
+      {
+        id: 'fresh-fish',
+        category: 'burgers',
+        badge: 'Crispy Fish',
+        image: 'https://images.pexels.com/photos/1556698/pexels-photo-1556698.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'برغر السمك المقرمش', fr: 'Le Fresh Fish', en: 'Le Fresh Fish Burger' },
+        desc: {
+          ar: 'فيليه سمك مقرمش، جبن شيدر، خس وصلصة التارتار.',
+          fr: 'Poisson pané croustillant, cheddar, salade et sauce maison.',
+          en: 'Crispy breaded fish fillet, cheddar, lettuce, and house sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 32 }]
+      },
+      {
+        id: 'le-baps',
+        category: 'burgers',
+        badge: 'Hashbrown',
+        image: 'https://images.pexels.com/photos/327158/pexels-photo-327158.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: "برغر لو بابس (Le Bap's)", fr: "Le Bap's", en: "Le Bap's Rosti Burger" },
+        desc: {
+          ar: 'شريحة لحم 100غ، بطاطس روستي مقرمشة، شيدر، خس وصلصة.',
+          fr: 'Steak haché 100g, galette rosti croustillante, cheddar, salade et sauce.',
+          en: '100g beef patty, crispy potato rosti, cheddar, lettuce, and sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 40 }]
+      },
+      {
+        id: 'double-cheese',
+        category: 'burgers',
+        badge: 'Double Beef',
+        image: 'https://images.pexels.com/photos/2271107/pexels-photo-2271107.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'دوبل تشيز برغر', fr: 'Le Double Cheeseburger', en: 'Double Cheeseburger' },
+        desc: {
+          ar: 'شريحتان لحم بقري 100غ، شيدر مضاعف، خس وصلصة.',
+          fr: '2 steaks hachés 100g, double cheddar, salade et sauce.',
+          en: 'Two 100g beef patties, double cheddar, lettuce, and sauce.'
+        },
+        sizes: [{ label: 'Double', price: 41 }]
+      },
+      {
+        id: 'le-texan',
+        category: 'burgers',
+        badge: '★ Mega Burger',
+        image: 'https://images.pexels.com/photos/1199957/pexels-photo-1199957.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'برغر لو تيكسان (Le Texan)', fr: 'Le Texan', en: 'Le Texan Smoke Burger' },
+        desc: {
+          ar: 'شريحتان لحم 100غ، ديك رومي مدخن، بصل مكرمل، شيدر وخس.',
+          fr: '2 steaks hachés 100g, dinde fumée, oignons caramélisés, cheddar et salade.',
+          en: 'Two 100g beef patties, smoked turkey, caramelized onions, cheddar, and lettuce.'
+        },
+        sizes: [{ label: 'Standard', price: 53 }]
+      },
+
+      // --- SANDWICHS & EXTRAS (4) ---
+      {
+        id: 'sandwich-chicken',
+        category: 'sandwichs',
+        badge: 'Sandwich',
+        image: 'https://images.pexels.com/photos/1600711/pexels-photo-1600711.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'ساندويتش لو تشيكن', fr: 'Sandwich Le Chicken', en: 'Le Chicken Sandwich' },
+        desc: {
+          ar: 'دجاج متبل مشوي، جبن شيدر، صلصة الجبن وصلصة خاصة.',
+          fr: 'Poulet mariné, cheddar, sauce fromagère et sauce maison.',
+          en: 'Marinated chicken, cheddar, creamy cheese sauce, and house dressing.'
+        },
+        sizes: [{ label: 'Standard', price: 30 }]
+      },
+      {
+        id: 'sandwich-americain',
+        category: 'sandwichs',
+        badge: 'Sandwich',
+        image: 'https://images.pexels.com/photos/1893556/pexels-photo-1893556.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'ساندويتش أمريكان', fr: "Sandwich L'Américain", en: "L'Américain Steak Sandwich" },
+        desc: {
+          ar: 'لحم بقري مفروم، جبن شيدر، طماطم طازجة وصلصة الجبن.',
+          fr: 'Steak haché, cheddar, tomate fraîche, sauce fromagère et sauce.',
+          en: 'Seasoned beef patty, cheddar, fresh tomato, and cheese sauce.'
+        },
+        sizes: [{ label: 'Standard', price: 35 }]
+      },
+      {
+        id: 'nuggets-6',
+        category: 'sandwichs',
+        badge: 'Side',
+        image: 'https://images.pexels.com/photos/60616/fried-chicken-chicken-fried-crunchy-60616.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: '6 قطع ناغتس دجاج', fr: '6 Nuggets Poulet', en: '6 Crispy Chicken Nuggets' },
+        desc: {
+          ar: 'ست قطع ناغتس ذهبية مقرمشة تقدم ساخنة.',
+          fr: 'Six nuggets de poulet dorés et croustillants.',
+          en: 'Six golden crispy chicken nuggets served hot.'
+        },
+        sizes: [{ label: '6 pcs', price: 30 }]
+      },
+      {
+        id: 'frite-maison',
+        category: 'sandwichs',
+        badge: 'Side',
+        image: 'https://images.pexels.com/photos/1583884/pexels-photo-1583884.jpeg?auto=compress&cs=tinysrgb&w=700',
+        title: { ar: 'صحن بطاطس مقلية', fr: 'Portion de Frites', en: 'Crispy French Fries' },
+        desc: {
+          ar: 'بطاطس مقلية ذهبية ومقرمشة.',
+          fr: 'Portion de frites croustillantes et dorées.',
+          en: 'Golden crispy French fries portion.'
+        },
+        sizes: [{ label: 'Portion', price: 6 }]
+      }
+    ];
+
+    // =========================================================================
+    // 3. RENDER MENU CARDS WITH HD PHOTOGRAPHY & 3D TILT
+    // =========================================================================
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const filtered = activeCategory === 'all'
+        ? menuItems
+        : menuItems.filter((item) => item.category === activeCategory);
+
+      grid.innerHTML = filtered.map((item) => {
+        const sizeIdx = selectedSizeMap[item.id] ?? 0;
+        const activeSize = item.sizes[sizeIdx];
+
+        const sizeSelectorHtml = item.sizes.length > 1
+          ? `<div class="flex items-center gap-2 mb-3">
+              ${item.sizes.map((sz, idx) => `
+                <button
+                  type="button"
+                  onclick="selectItemSize('${item.id}', ${idx})"
+                  class="px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    idx === sizeIdx
+                      ? 'bg-gold text-obsidian shadow-md'
+                      : 'bg-obsidian/80 border border-gold/25 text-slate-300 hover:text-white'
+                  }"
+                >
+                  ${sz.label} • ${sz.price} DH
+                </button>
+              `).join('')}
+            </div>`
+          : `<div class="mb-3">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-obsidian/80 border border-gold/20 text-[11px] text-slate-400">
+                ${activeSize.label}
+              </span>
+            </div>`;
+
+        return `
+          <article class="tilt-card glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div class="relative h-52 overflow-hidden bg-velvet">
+                <img
+                  src="${item.image}"
+                  alt="${item.title[currentLang]}"
+                  loading="lazy"
+                  onerror="this.src='https://placehold.co/600x400/14111a/d4a359?text=FRESH+PIZZ'"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent opacity-80"></div>
+                <span class="absolute top-3.5 start-3.5 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md border border-ember-glow/40 text-ember-soft text-[11px] font-bold">
+                  ${item.badge}
+                </span>
+                <span class="absolute bottom-3.5 end-3.5 px-3.5 py-1 rounded-xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-extrabold text-sm shadow-lg">
+                  ${activeSize.price} DH
+                </span>
+              </div>
+
+              <div class="p-6 pb-3 tilt-inner">
+                <h3 class="text-lg sm:text-xl font-extrabold text-white group-hover:text-gold-light transition-colors mb-1.5">
+                  ${item.title[currentLang]}
+                </h3>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-3">
+                  ${item.desc[currentLang]}
+                </p>
+                ${sizeSelectorHtml}
+              </div>
+            </div>
+
+            <div class="px-6 pb-6 pt-2">
+              <button
+                type="button"
+                onclick="addToCart('${item.id}')"
+                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-extrabold text-xs sm:text-sm shadow-md shadow-gold/15 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                <span>+</span>
+                <span>${translations[currentLang].addBtnText} (${activeSize.price} DH)</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attach3DTilt();
+    }
+
+    function selectItemSize(itemId, idx) {
+      selectedSizeMap[itemId] = idx;
+      renderMenu();
+    }
+
+    function filterMenu(category) {
+      activeCategory = category;
+      document.querySelectorAll('.menu-filter-btn').forEach((btn) => {
+        const isSelected = btn.dataset.filter === category;
+        if (isSelected) {
+          btn.className = 'menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-gold to-gold-light text-obsidian shadow-lg shadow-gold/20 transition-all';
+        } else {
+          btn.className = 'menu-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold glass-panel text-slate-300 hover:text-gold-light transition-all';
+        }
+      });
+      renderMenu();
+    }
+
+    function attach3DTilt() {
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -6;
+          const rotateY = ((x - centerX) / centerX) * 6;
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. WHATSAPP ORDER CART LOGIC
+    // =========================================================================
+    function addToCart(itemId) {
+      const item = menuItems.find((m) => m.id === itemId);
+      if (!item) return;
+      const sizeIdx = selectedSizeMap[itemId] ?? 0;
+      const sizeObj = item.sizes[sizeIdx];
+      const key = `${item.id}__${sizeObj.label}`;
+
+      const existing = cart.find((c) => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          id: item.id,
+          title: item.title,
+          size: sizeObj.label,
+          price: sizeObj.price,
+          qty: 1
+        });
+      }
+
+      updateCartUI();
+      showToast(translations[currentLang].addedToast);
+    }
+
+    function changeCartQty(key, delta) {
+      const idx = cart.findIndex((c) => c.key === key);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, entry) => sum + entry.qty, 0);
+      document.getElementById('cart-badge').textContent = totalItems;
+
+      const container = document.getElementById('cart-items-container');
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-xs sm:text-sm py-8">${translations[currentLang].emptyCart}</p>`;
+        document.getElementById('cart-total-price').textContent = '0 DH';
+        return;
+      }
+
+      container.innerHTML = cart.map((entry) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-obsidian/80 border border-gold/15">
+          <div>
+            <div class="font-bold text-xs sm:text-sm text-white">${entry.title[currentLang]}</div>
+            <div class="text-[11px] text-gold-light">${entry.size} • ${entry.price * entry.qty} DH</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeCartQty('${entry.key}', -1)" class="w-7 h-7 rounded-lg bg-velvet border border-gold/25 text-white font-bold">-</button>
+            <span class="text-xs font-bold w-5 text-center">${entry.qty}</span>
+            <button type="button" onclick="changeCartQty('${entry.key}', 1)" class="w-7 h-7 rounded-lg bg-gold text-obsidian font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const total = cart.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
+      document.getElementById('cart-total-price').textContent = `${total} DH`;
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      const takeBtn = document.getElementById('mode-takeaway');
+      const delBtn = document.getElementById('mode-delivery');
+      if (mode === 'takeaway') {
+        takeBtn.className = 'py-2 rounded-lg bg-gold text-obsidian transition-all';
+        delBtn.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition-all';
+      } else {
+        delBtn.className = 'py-2 rounded-lg bg-gold text-obsidian transition-all';
+        takeBtn.className = 'py-2 rounded-lg text-slate-300 hover:text-white transition-all';
+      }
+    }
+
+    function openCartModal() {
+      updateCartUI();
+      const modal = document.getElementById('cart-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCartModal() {
+      const modal = document.getElementById('cart-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function sendWhatsAppOrder() {
+      const modeLabel = orderMode === 'takeaway' ? 'À emporter (سفري)' : 'Livraison (توصيل)';
+      const note = document.getElementById('order-note').value.trim();
+
+      if (cart.length === 0) {
+        const defaultMsg = encodeURIComponent("Bonjour Fresh Pizz' Kénitra, je souhaite passer une commande.");
+        window.open(`https://wa.me/${WA_PHONE}?text=${defaultMsg}`, '_blank');
+        return;
+      }
+
+      const lines = cart.map((c) => `- ${c.qty}x ${c.title.fr} (${c.size}) = ${c.price * c.qty} DH`);
+      const total = cart.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
+
+      let message = `Bonjour Fresh Pizz' Kénitra,\nNouvelle commande (${modeLabel}) :\n\n${lines.join('\n')}\n\nTotal estimé : ${total} DH`;
+      if (note) {
+        message += `\nAdresse / Note : ${note}`;
+      }
+
+      window.open(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    // =========================================================================
+    // 5. LANGUAGE SWITCHER & CLIPBOARD / TOAST HELPERS
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      const htmlEl = document.documentElement;
+      htmlEl.lang = lang;
+      htmlEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      ['ar', 'fr', 'en'].forEach((code) => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === lang) {
+          btn.className = 'px-2.5 py-1 rounded-full transition-all bg-gold text-obsidian';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-full transition-all text-slate-300 hover:text-white';
+        }
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      renderMenu();
+      updateCartUI();
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('hidden');
+      setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function copyPhoneNumber() {
+      const tempInput = document.createElement('input');
+      tempInput.value = '06 31 09 97 92';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(translations[currentLang].copiedToast);
+    }
+
+    document.getElementById('cart-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'cart-modal') {
+        closeCartModal();
+      }
+    });
+
+    // =========================================================================
+    // 6. THREE.JS 3D HERO CENTERPIECE (WOOD-FIRED GOLD & EMBER GYROSCOPE)
+    // =========================================================================
+    function initThreeHero() {
+      const container = document.getElementById('hero-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        45,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        100
+      );
+      camera.position.set(0, 0, 6.2);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Warm Wood-Fired Oven Spotlights (Ember Crimson + Golden Amber)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+      scene.add(ambientLight);
+
+      const emberLight = new THREE.PointLight(0xe11d48, 3.3, 18);
+      emberLight.position.set(-3.5, 2.5, 3.5);
+      scene.add(emberLight);
+
+      const amberLight = new THREE.PointLight(0xf3cf8a, 3.2, 18);
+      amberLight.position.set(3.5, -2.0, 4.0);
+      scene.add(amberLight);
+
+      const emblemGroup = new THREE.Group();
+      scene.add(emblemGroup);
+
+      const goldMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd4a359,
+        metalness: 0.85,
+        roughness: 0.2,
+        emissive: 0x3b2608,
+        emissiveIntensity: 0.35
+      });
+
+      const emberMaterial = new THREE.MeshStandardMaterial({
+        color: 0xe11d48,
+        metalness: 0.65,
+        roughness: 0.25,
+        emissive: 0x881337,
+        emissiveIntensity: 0.6
+      });
+
+      const coreMaterial = new THREE.MeshStandardMaterial({
+        color: 0xf3cf8a,
+        metalness: 0.9,
+        roughness: 0.14,
+        emissive: 0xf97316,
+        emissiveIntensity: 0.45
+      });
+
+      // Outer Golden Oven Ring
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.85, 0.065, 24, 96),
+        goldMaterial
+      );
+      emblemGroup.add(outerRing);
+
+      // Middle Ember-Crimson Ring
+      const middleRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.42, 0.055, 24, 96),
+        emberMaterial
+      );
+      middleRing.rotation.x = Math.PI / 3;
+      emblemGroup.add(middleRing);
+
+      // Inner Golden Ring
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.02, 0.045, 24, 80),
+        goldMaterial
+      );
+      innerRing.rotation.y = Math.PI / 4;
+      emblemGroup.add(innerRing);
+
+      // Central Faceted Golden Flame Core
+      const coreGem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.56, 0),
+        coreMaterial
+      );
+      emblemGroup.add(coreGem);
+
+      // Floating Oven Ember Particles
+      const particlesCount = 95;
+      const positions = new Float32Array(particlesCount * 3);
+      for (let i = 0; i < particlesCount * 3; i++) {
+        positions[i] = (Math.random() - 0.5) * 7.5;
+      }
+      const particlesGeo = new THREE.BufferGeometry();
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particlesMat = new THREE.PointsMaterial({
+        color: 0xf3cf8a,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.85
+      });
+      const particleField = new THREE.Points(particlesGeo, particlesMat);
+      scene.add(particleField);
+
+      // Pointer & Touch Drag Interaction
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let targetRotX = 0.25;
+      let targetRotY = 0.35;
+
+      function onPointerDown(clientX, clientY) {
+        isDragging = true;
+        prevX = clientX;
+        prevY = clientY;
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!isDragging) {
+          const rect = container.getBoundingClientRect();
+          const normX = ((clientX - rect.left) / rect.width - 0.5) * 0.8;
+          const normY = ((clientY - rect.top) / rect.height - 0.5) * 0.8;
+          targetRotY = normX;
+          targetRotX = normY;
+          return;
+        }
+        const deltaX = clientX - prevX;
+        const deltaY = clientY - prevY;
+        targetRotY += deltaX * 0.01;
+        targetRotX += deltaY * 0.01;
+        prevX = clientX;
+        prevY = clientY;
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      container.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onPointerUp);
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) {
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchend', onPointerUp);
+
+      window.addEventListener('resize', () => {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        outerRing.rotation.z = elapsed * 0.35;
+        middleRing.rotation.y = elapsed * 0.55;
+        middleRing.rotation.x = Math.PI / 3 + Math.sin(elapsed * 0.7) * 0.25;
+        innerRing.rotation.x = -elapsed * 0.65;
+        coreGem.rotation.y = elapsed * 0.9;
+        coreGem.rotation.z = elapsed * 0.45;
+
+        emblemGroup.position.y = Math.sin(elapsed * 1.4) * 0.14;
+        emblemGroup.rotation.x += (targetRotX - emblemGroup.rotation.x) * 0.07;
+        emblemGroup.rotation.y += (targetRotY - emblemGroup.rotation.y) * 0.07;
+
+        particleField.rotation.y = elapsed * 0.08;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    window.onload = function () {
+      renderMenu();
+      updateCartUI();
+      initThreeHero();
+    };
+  </script>
+</body>
+</html>
